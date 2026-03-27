@@ -1,0 +1,577 @@
+@font-face {
+  font-family: 'BrutalhomeVF';
+  src: url('./font/BrutalhomeVF.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'RobotoFlex';
+  src: url('./font/RobotoFlex.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'FungalIVF';
+  src: url('./font/FungalIVF.ttf') format('truetype');
+}
+
+:root{
+  --menu-bg: rgba(245,245,245,0.92);
+  --menu-border: rgba(0,0,0,0.18);
+  --menu-shadow: 0 18px 40px rgba(0,0,0,0.22);
+  --text: rgba(0,0,0,0.86);
+  --muted: rgba(0,0,0,0.35);
+  --hover-bg: #0A84FF;
+  --hover-text: #fff;
+  --divider: rgba(0,0,0,0.12);
+  --radius: 10px;
+  --item-h: 28px;
+  --pad-x: 14px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+          Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+*{ box-sizing:border-box; }
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  background:#fff;
+  font-family: var(--font);
+  user-select:none;
+}
+
+.stage{
+  width:min(900px, 90vw);
+  height:min(520px, 80vh);
+  display:grid;
+  place-items:center;
+}
+
+/* ZIP icon */
+
+.zip-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+  padding:24px 28px;
+  border-radius:16px;
+}
+
+.zip-icon-img{
+  width:92px;
+  height:120px;
+  object-fit: contain;  
+  display:block;
+  border-radius:10px;
+  box-shadow: 0 10px 22px rgba(0,0,0,0.08);
+}
+
+
+
+.zip-label{
+  font-size:22px;
+  color: rgba(0,0,0,0.9);
+}
+
+/* menu */
+.ctx-menu{
+  position:fixed;
+  z-index:9999;
+  min-width: 220px;
+  background: var(--menu-bg);
+  border: 1px solid var(--menu-border);
+  box-shadow: var(--menu-shadow);
+  border-radius: var(--radius);
+  padding: 8px 0;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display:none;
+}
+
+.ctx-menu[data-open="true"]{ display:block; }
+
+.ctx-item{
+  height: var(--item-h);
+  display:flex;
+  align-items:center;
+  padding: 0 var(--pad-x);
+  font-size: 13.5px;
+  color: var(--text);
+  cursor: default;
+  white-space: nowrap;
+}
+
+.ctx-item.disabled{
+  color: var(--muted);
+}
+
+.ctx-item.enabled:hover{
+  background: var(--hover-bg);
+  color: var(--hover-text);
+}
+
+.ctx-divider{
+  height:1px;
+  background: var(--divider);
+  margin: 6px 0;
+}
+
+
+.finder-bg{
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+
+  background-color: #fff;
+
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+.finder-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1; /* Place it behind the content */
+  background-image: url("./img/finder-bg.jpg");
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: cover;
+  filter: grayscale(100%);
+}
+
+.finder-bg.show{
+  opacity: 1;
+}
+
+.finder-bg.fit{
+  background-size: contain;
+  background-position: center;
+}
+
+.zip-wrap{
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes compressPop {
+  0%   { transform: scale(1) translateY(0); opacity: 1; }
+  45%  { transform: scale(0.92) translateY(2px); opacity: 1; }
+  100% { transform: scale(0.70) translateY(10px); opacity: 0; }
+}
+
+.zip-wrap.compressing{
+  animation: compressPop 260ms ease forwards;
+}
+
+.hidden{ display:none !important; }
+
+.finder-bg{ 
+  pointer-events: none;   
+}
+.finder-bg .overlay{
+  position: absolute;
+  display: block;
+  opacity: 0;             
+}
+
+
+.finder-bg.show .overlay{
+  opacity: 1;
+}
+
+.finder-bg .overlay.win{
+  position: absolute;
+  top: 30px;
+  right: 0;
+  bottom: 0;
+  height: calc(100% - 30px);
+  width: auto;
+  object-fit: contain;
+  padding-left: 50px;
+}
+.finder-bg .overlay.dude{
+  left: 23%;
+  bottom: 4%;
+  width: 26%;
+  height: auto;
+}
+
+.windowLayer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#toggle-detection-btn {
+  font-size: 30px;
+  margin-bottom: 10px;
+  background: none;
+  border: none;
+}
+
+#emo-text-container {
+  position: absolute;
+  top: 190px; /* EMO Button Group Position */
+  left: 490px; /* EMO Button Group Position */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#click-here-label {
+  font-family: 'RobotoFlex', sans-serif;
+  font-size: 16pt;
+  color: rgb(2, 174, 2);
+  position: absolute;
+  bottom: 100%; /* Position it above the container */
+  margin-bottom: 10px; /* 10px gap */
+  white-space: nowrap; /* Prevent wrapping */
+  text-align: center;
+  z-index: 10;
+}
+
+.emo-text {
+  font-family: 'FungalIVF', sans-serif;
+  font-size: 13pt;
+  color: #fff;
+  cursor: pointer;
+
+  /* Debugging Styles */
+  background: red;
+  border: 2px solid dodgerblue;
+  width: 120px; /* Make it huge */
+  height: 40px; /* Make it huge */
+  z-index: 99999; /* Make it the top-most element */
+  pointer-events: auto !important; /* Force clickability */
+}
+
+/* ===== Character Styles ===== */
+
+.char-part-wrapper {
+  position: relative;
+  /* This container will match the size of the image inside it */
+  display: inline-block;
+}
+
+.image-label {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'RobotoFlex', sans-serif;
+  font-size: 10px;
+  color: rgb(36, 36, 36);
+  white-space: nowrap;
+  z-index: 10;
+}
+#character-container {
+  position: absolute;
+  left: 45%;
+  top: calc(24% - 19px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+  transform: scale(1.25);
+  transform-origin: top left;
+}
+
+.body-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Base size for all character images */
+.char-img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
+/* Individual adjustments */
+
+/* cap.png down 3px, scaled 110% */
+.cap {
+  transform: translateY(10px) scale(1.1);
+  position: relative;
+  z-index: 1;
+}
+
+.eyes {
+  position: relative;
+  z-index: 2;
+}
+
+/* nose.png up 4px (by moving the whole row) */
+.head-row {
+  transform: translateY(-4px);
+}
+
+.leftear,
+.rightear {
+  transform: translateY(-31px);
+}
+
+.nose {
+  transform: translateY(-9px) scale(0.9);
+  position: relative;
+  z-index: 3;
+}
+
+/* tongue.png up 6px */
+.tongue {
+  transform: translateY(-20px);
+}
+
+/* tshirt.png scaled 115%, whole row up 6px */
+.torso-row {
+  transform: translateY(-9px);
+}
+.tshirt {
+  transform: scale(1.15);
+  position: relative;
+  z-index: -1;
+}
+
+/* pants.png scaled 105%, up 6px */
+.pants {
+  transform: translateY(-6px) scale(1.05);
+}
+
+/* legs row up 6px. Lleg right 2px, Rleg left 2px. */
+.legs-row {
+  transform: translateY(-6px);
+}
+
+#rleg-wrapper, #lleg-wrapper {
+  position: relative;
+  width: 60px;
+  height: 60px;
+}
+
+#dash-effect-l {
+  display: none; /* Hidden by default */
+  position: absolute;
+  font-size: 24px;
+  left: -30px; /* Position it to the left */
+  top: 10px;
+  transform: scaleX(-1); /* Mirror the emoji */
+  pointer-events: none;
+  z-index: -1; /* Behind the leg */
+}
+
+.extra-leg {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+.lleg {
+  transform: translateX(2px);
+}
+.rleg {
+  transform: translateX(-2px);
+}
+
+/* ===== Power Text ===== */
+#larm-wrapper, #rarm-wrapper {
+  position: relative;
+  width: 60px;
+  height: 60px;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.4);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+#power-text-l {
+  display: none; /* Hidden by default */
+  position: absolute;
+  left: -19px;
+  top: -26px;
+  font-family: 'BrutalhomeVF', sans-serif;
+  font-size: 18pt;
+  color: red;
+  pointer-events: none; /* So it doesn't block clicks */
+  z-index: 10;
+}
+
+#power-text-l.power-pulse {
+  animation: pulse 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  10% {
+    transform: translate(-4px, -2px) scale(1.05);
+  }
+  30% {
+    transform: translate(4px, 2px) scale(0.95);
+  }
+  50% {
+    transform: translate(-2px, 4px) scale(1.02);
+  }
+  70% {
+    transform: translate(2px, -4px) scale(0.98);
+  }
+  90% {
+    transform: translate(-1px, 1px) scale(1);
+  }
+}
+
+#hi-text-r {
+  display: none; /* Hidden by default */
+  position: absolute;
+  left: 68px; /* 60px width + 8px right */
+  top: -26px;
+  font-family: 'BrutalhomeVF', sans-serif;
+  font-size: 20pt;
+  color: dodgerblue;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#hi-text-r.hi-shake {
+  animation: shake 0.4s ease-in-out;
+}
+
+@keyframes liftUp {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.1);
+  }
+}
+
+.cheer-lift {
+  animation: liftUp 0.5s ease-in-out;
+}
+
+/* ===== Zoom-style floating camera (borderless) ===== */
+.tm-panel{
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 270px;
+  z-index: 9999;
+
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  cursor: pointer;
+
+  transform: scale(1.2);
+  transform-origin: top right;
+
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+.finder-bg.show .tm-panel{
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tm-title,
+.tm-labels,
+.tm-ref{
+  display: none !important;
+}
+
+.tm-webcam{
+  position: relative;
+  width: 198px; /* 220px * 0.9 */
+  height: 270px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #515151; /* Webcam background color */
+  box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+  transition: background-color 0.3s ease;
+}
+
+.tm-webcam::after {
+  content: '👤';
+  font-size: 40px;
+  color: gray;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s ease;
+  z-index: 1;
+}
+
+.tm-webcam.webcam-active {
+  background-color: transparent;
+}
+
+.tm-webcam.webcam-active::after {
+  opacity: 0;
+}
+
+#webcam-container,
+#webcam-container canvas{
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.tm-controls-img{
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  width: 100%;
+  height: auto;
+  display: block;
+
+  z-index: 10;          
+  pointer-events: none; 
+}
+
+/* ===== Custom Cursor ===== */
+#custom-cursor {
+  display: none; /* Hidden by default */
+  position: fixed;
+  font-size: 40px;
+  transform: rotate(75deg);
+  pointer-events: none; /* So it doesn't block clicks */
+  z-index: 999999;
+  /* Adjust origin to make the tip of the finger the cursor point */
+  transform-origin: top left;
+}
+
+/* Force hide cursor when custom one is active */
+.custom-cursor-active,
+.custom-cursor-active * {
+  cursor: none !important;
+}
